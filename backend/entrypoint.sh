@@ -10,7 +10,7 @@ python manage.py collectstatic --noinput --clear
 
 # Load the station dataset only when the table is empty, so restarts are cheap.
 echo "[entrypoint] ensuring station data is loaded"
-python manage.py import_prices --if-empty || echo "[entrypoint] station import skipped"
+python manage.py load_stations --if-empty
 
 echo "[entrypoint] starting: $*"
 exec "$@"
