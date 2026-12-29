@@ -50,6 +50,9 @@ class NominatimGeocoder:
         self.base_url = (base_url or settings.NOMINATIM_BASE_URL).rstrip("/")
         self.user_agent = user_agent or settings.GEOCODER_USER_AGENT
         self.timeout = timeout or settings.EXTERNAL_HTTP_TIMEOUT
+        # Counts requests that actually left the process. A database cache
+        # hit is not an external call, and the response reports this number.
+        self.network_calls = 0
 
     def geocode(self, query: str) -> Place | None:
         text = (query or "").strip()
@@ -61,6 +64,7 @@ class NominatimGeocoder:
             return cached
 
         _throttle()
+        self.network_calls += 1
         try:
             response = requests.get(
                 f"{self.base_url}/search",
