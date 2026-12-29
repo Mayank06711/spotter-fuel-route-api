@@ -1,0 +1,40 @@
+# Render blueprint for the API.
+#
+# The frontend is not here: it is a static bundle and belongs on a CDN
+# (Cloudflare Pages), built with `npm run build` from frontend/ with
+# VITE_API_BASE pointing at this service.
+
+services:
+  - type: web
+    name: spotter-fuel-route-api
+    runtime: docker
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    plan: free
+    region: oregon
+    healthCheckPath: /api/health/
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings.prod
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DJANGO_ALLOWED_HOSTS
+        # RENDER_EXTERNAL_HOSTNAME is appended automatically in prod.py.
+        value: ".onrender.com"
+      - key: CORS_ALLOWED_ORIGINS
+        sync: false          # set to the frontend origin after it is deployed
+      - key: CSRF_TRUSTED_ORIGINS
+        sync: false
+      - key: ROUTING_PROVIDER
+        value: osrm
+      - key: ORS_API_KEY
+        sync: false          # optional; OSRM needs no key
+      - key: DATABASE_URL
+        fromDatabase:
+          name: spotter-db
+          property: connectionString
+
+databases:
+  - name: spotter-db
+    plan: free
+    region: oregon
