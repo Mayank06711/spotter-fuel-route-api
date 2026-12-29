@@ -37,3 +37,6 @@ npm-debug.log*
 .idea/
 .DS_Store
 Thumbs.db
+
+# Gazetteer archive is refetched on demand, not versioned
+backend/data/_cache/
