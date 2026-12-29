@@ -1,7 +1,5 @@
 # ---- Local planning / assessment material (never publish) ----
-PLAN.md
-WALKTHROUGH.md
-req.md
+.claude/
 fuel-prices-for-be-assessment.csv
 
 # ---- Environment ----
