@@ -1,0 +1,62 @@
+# Two services plus a database, on one network.
+#
+#   web (nginx)  :3000 -> serves the built SPA, proxies /api/ to api:8000
+#   api (gunicorn)      -> Django, reached by service name over the network
+#   db  (postgres)      -> persisted in a named volume
+#
+# Only `web` needs to be published. The API is reachable from the host on
+# 8000 as well, purely so the endpoints can be exercised directly.
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: spotter
+      POSTGRES_PASSWORD: spotter
+      POSTGRES_DB: spotter
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    networks: [spotter-net]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U spotter -d spotter"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ./backend
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.prod
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-compose-only-not-for-production}
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,api,web
+      CSRF_TRUSTED_ORIGINS: http://localhost:3000
+      DATABASE_URL: postgres://spotter:spotter@db:5432/spotter
+      ROUTING_PROVIDER: ${ROUTING_PROVIDER:-osrm}
+      ORS_API_KEY: ${ORS_API_KEY:-}
+      # The compose network terminates plain HTTP; the redirect belongs at
+      # the edge, not between containers.
+      SECURE_SSL_REDIRECT: "False"
+    ports:
+      - "8000:8000"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks: [spotter-net]
+
+  web:
+    build:
+      context: ./frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      api:
+        condition: service_started
+    networks: [spotter-net]
+
+networks:
+  spotter-net:
+    driver: bridge
+
+volumes:
+  pgdata:
