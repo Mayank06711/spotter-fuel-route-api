@@ -81,6 +81,7 @@ def stop_payload(stop) -> dict:
         "price_per_gallon": stop.price_per_gallon,
         "gallons": stop.gallons,
         "cost_usd": stop.cost_usd,
+        "is_departure_fill": stop.is_departure_fill,
     }
 
 
@@ -146,6 +147,8 @@ def route_response(
             "Fuel may be bought by the gallon, not only in whole tanks.",
             "Station coordinates are city centroids, so stops are matched "
             "within a corridor rather than exactly on the road.",
+            "Detour mileage to reach a station is reported but not added to "
+            "fuel consumed.",
         ],
         "meta": {
             "routing_provider": provider,

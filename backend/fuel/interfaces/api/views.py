@@ -26,6 +26,7 @@ from fuel.application.plan_route import (
 )
 from fuel.infrastructure.providers import get_geocoder, get_router
 from fuel.infrastructure.providers.caching import CachedGeocoder, CachedRouter
+from fuel.infrastructure.station_index import get_station_index
 from fuel.interfaces.api import presenters
 from fuel.interfaces.api.serializers import RouteRequestSerializer
 
@@ -75,13 +76,18 @@ def plan_route(request: Request) -> Response:
 
     router = CachedRouter(get_router())
     geocoder = CachedGeocoder(get_geocoder())
-    use_case = PlanRouteUseCase(router=router, geocoder=geocoder)
+    use_case = PlanRouteUseCase(
+        router=router, geocoder=geocoder, station_index=get_station_index()
+    )
 
     query = RouteQuery(
         start_text=start["text"],
         finish_text=finish["text"],
         start_point=start["point"],
         finish_point=finish["point"],
+        range_miles=range_miles,
+        mpg=mpg,
+        corridor_miles=corridor_miles,
     )
 
     try:
