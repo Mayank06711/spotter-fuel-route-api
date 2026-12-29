@@ -66,6 +66,10 @@ class FuelStop:
     gallons: float
     price_per_gallon: float
     cost_usd: float
+    # True for the tank bought before setting off. The vehicle really is at
+    # mile zero, but the price comes from a nearby station, which on some
+    # routes is not nearby at all -- see the optimizer's origin handling.
+    is_departure_fill: bool = False
 
 
 @dataclass(frozen=True, slots=True)
