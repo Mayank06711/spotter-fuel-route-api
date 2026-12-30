@@ -51,7 +51,7 @@ services:
       - "3000:80"
     depends_on:
       api:
-        condition: service_started
+        condition: service_healthy
     networks: [spotter-net]
 
 networks:
