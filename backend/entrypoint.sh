@@ -5,6 +5,9 @@ set -e
 echo "[entrypoint] applying migrations"
 python manage.py migrate --noinput
 
+echo "[entrypoint] ensuring cache table exists"
+python manage.py createcachetable
+
 echo "[entrypoint] collecting static files"
 python manage.py collectstatic --noinput --clear
 

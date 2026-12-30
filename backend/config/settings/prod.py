@@ -34,3 +34,24 @@ SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 SECURE_HSTS_PRELOAD = True
 SECURE_CONTENT_TYPE_NOSNIFF = True
 X_FRAME_OPTIONS = "DENY"
+
+
+# --------------------------------------------------------------------------
+# Cache
+# --------------------------------------------------------------------------
+# locmem is per-process. Under gunicorn with three workers that means three
+# separate caches, so a repeated route lands on a cold worker two times in
+# three and pays for a routing call it should not need.
+#
+# The database backend is shared by every worker and survives a restart. It
+# is slower than Redis per lookup, but a route lookup is one indexed read
+# against a seven-day entry -- far cheaper than the HTTP call it replaces,
+# and it adds no extra service to run.
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.db.DatabaseCache",
+        "LOCATION": "fuel_cache",
+        "TIMEOUT": 60 * 60 * 24 * 7,
+        "OPTIONS": {"MAX_ENTRIES": 20000, "CULL_FREQUENCY": 4},
+    }
+}
