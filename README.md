@@ -83,6 +83,11 @@ The brief asks for one routing call, with two or three acceptable.
 Geocodes are cached in the database and in memory; routes are cached on
 rounded coordinates, so two requests a metre apart share one call.
 
+In production the cache backend is the **database**, not locmem. Under
+gunicorn, locmem gives each worker its own cache, so a repeated route lands
+on a cold worker two times in three and pays for a call it should not need.
+That only shows up once it runs behind more than one process.
+
 ---
 
 ## Request options
