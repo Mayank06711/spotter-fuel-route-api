@@ -1,0 +1,17 @@
+# Force LF in the working tree for everything text.
+#
+# Without this, Git on Windows checks shell scripts out with CRLF, Docker
+# copies them into a Linux image verbatim, and the kernel reads the shebang
+# as "sh\r" -- which fails with a confusing "No such file or directory".
+* text=auto eol=lf
+
+# Belt and braces for the files that break loudest when this goes wrong.
+*.sh      text eol=lf
+*.conf    text eol=lf
+Dockerfile text eol=lf
+*.yml     text eol=lf
+*.yaml    text eol=lf
+
+*.png binary
+*.jpg binary
+*.ico binary

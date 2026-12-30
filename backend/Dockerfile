@@ -46,7 +46,15 @@ RUN pip install --no-index --find-links=/wheels -r requirements.txt \
 
 COPY --chown=appuser:appuser . .
 
-RUN chmod +x /app/entrypoint.sh
+# Tolerate a CRLF checkout on Windows: a stray \r in the shebang makes
+# the kernel look for an interpreter literally named "sh\r".
+RUN sed -i 's/\r$//' /app/entrypoint.sh && chmod +x /app/entrypoint.sh
+
+# WORKDIR creates /app as root, so the unprivileged user cannot make new
+# directories inside it. collectstatic needs to, so create them up front and
+# hand the whole tree over.
+RUN mkdir -p /app/staticfiles /app/mediafiles \
+ && chown -R appuser:appuser /app
 
 USER appuser
 
